@@ -675,21 +675,42 @@
       const midR = (Rpx + rpx) / 2;
       const midY = apexY - midR;
       if (cupUploadedImg) {
-        if (repeat) {
-          [-1, 0, 1].forEach((idx) => {
-            const ang = idx * (geo.theta * 0.30);
+        // True Conical Polar Arc Warping: maps uploaded image edge-to-edge along the curved cup fan
+        const drawWarpedStrip = (img, aStart, aEnd, rIn, rOut, slices) => {
+          const srcW = img.naturalWidth || img.width;
+          const srcH = img.naturalHeight || img.height;
+          const spanA = aEnd - aStart;
+          const stepA = spanA / slices;
+          const rMid = (rIn + rOut) / 2;
+          const radialH = (rOut - rIn) * scalePct;
+          const yTop = -rMid - radialH / 2 + offY;
+          const xShiftA = (offX / Math.max(1, rMid));
+          for (let i = 0; i < slices; i++) {
+            const u0 = i / slices;
+            const sx = u0 * srcW;
+            const sw = Math.max(1, srcW / slices);
+            const ang = aStart + (i + 0.5) * stepA + xShiftA;
+            const stripW = Math.max(1.5, Math.abs(stepA) * rOut + 1.4);
             ctx.save();
-            ctx.translate(cx + offX, apexY + offY);
-            ctx.rotate(ang);
-            const iw = 130 * scalePct;
-            const ih = iw * (cupUploadedImg.height / cupUploadedImg.width);
-            ctx.drawImage(cupUploadedImg, -iw / 2, -midR - ih / 2, iw, ih);
+            ctx.translate(cx, apexY);
+            ctx.rotate(ang + Math.PI / 2);
+            ctx.drawImage(img, sx, 0, sw, srcH, -stripW / 2, yTop, stripW, radialH);
             ctx.restore();
-          });
+          }
+        };
+
+        const bleedPadA = showBleed ? 0.02 : 0;
+        const rInWarp = showBleed ? Math.max(4, rpx - 3 * pxPerMm) : rpx;
+        const rOutWarp = showBleed ? Rpx + 3 * pxPerMm : Rpx;
+        if (repeat) {
+          const segCount = 3;
+          const segA = (geo.theta + bleedPadA * 2) / segCount;
+          for (let k = 0; k < segCount; k++) {
+            const a0 = startA - bleedPadA + k * segA;
+            drawWarpedStrip(cupUploadedImg, a0, a0 + segA, rInWarp, rOutWarp, 70);
+          }
         } else {
-          const iw = 240 * scalePct;
-          const ih = iw * (cupUploadedImg.height / cupUploadedImg.width);
-          ctx.drawImage(cupUploadedImg, cx + offX - iw / 2, midY + offY - ih / 2, iw, ih);
+          drawWarpedStrip(cupUploadedImg, startA - bleedPadA, endA + bleedPadA, rInWarp, rOutWarp, 180);
         }
       } else {
         // Default moinfo cup demo graphic
@@ -1578,42 +1599,120 @@ Quality Rules: sharp focus, cohesive composition, clean safe margins, no waterma
       hint.innerHTML = `🔐 التوليد عبر خادم moinfo الآمن (<strong>${prov}</strong>) بتنويع فني تلقائي مختلف في كل مرة — المفاتيح محفوظة في متغيرات البيئة فقط.`;
     }
 
+    function buildProceduralArtDataUrl(tpl, text, c1, c2) {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 768;
+      const x = c.getContext('2d');
+      const seed = Math.random();
+      const g = x.createLinearGradient(0, 0, c.width, c.height);
+      g.addColorStop(0, seed > 0.5 ? c1 : '#07111f');
+      g.addColorStop(0.55, seed > 0.5 ? '#0f2947' : c1);
+      g.addColorStop(1, c2);
+      x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+      for (let i = 0; i < 14; i++) {
+        x.save();
+        x.globalAlpha = 0.08 + Math.random() * 0.18;
+        x.fillStyle = i % 2 === 0 ? '#facc15' : '#ffffff';
+        x.beginPath();
+        x.arc(Math.random() * c.width, Math.random() * c.height, 30 + Math.random() * 140, 0, Math.PI * 2);
+        x.fill();
+        x.restore();
+      }
+      x.save();
+      x.strokeStyle = 'rgba(255,255,255,0.4)'; x.lineWidth = 8;
+      x.strokeRect(48, 48, c.width - 96, c.height - 96);
+      x.fillStyle = '#ffffff';
+      x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = 24;
+      x.font = '900 108px Cairo, Tajawal, sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText((text || 'moinfo').slice(0, 14), c.width / 2, c.height / 2 - 22);
+      x.shadowBlur = 0;
+      x.fillStyle = '#facc15';
+      x.font = '800 34px Cairo, sans-serif';
+      x.fillText(`${tpl.title} · ${tpl.method}`, c.width / 2, c.height / 2 + 78);
+      x.restore();
+      return c.toDataURL('image/png');
+    }
+
     async function generateWithAIOnline() {
       if (!state.currentTemplate) return;
       const btn = $('#aiGenerateOnlineBtn');
       const oldText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = '⏳ جاري التوليد عبر الخادم...';
+      btn.textContent = '⏳ جاري التوليد...';
       const prompt = $('#aiPromptOutput').textContent || state.currentTemplate.promptEn;
+      const text = $('#inputText')?.value || 'moinfo';
+      const c1 = $('#primaryColor')?.value || '#f97316';
+      const c2 = $('#secondaryColor')?.value || '#0ea5e9';
+      const host = window.location.hostname || '';
+      const isStaticHost = host.endsWith('github.io') || window.location.protocol === 'file:' || !host;
+      const hasCustomBackend = !!(window.MOINFO_API_BASE && window.MOINFO_API_BASE.trim());
+
+      const loadImage = (src, useCors = true) => new Promise((resolve, reject) => {
+        const im = new Image();
+        if (useCors) im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error('image load failed'));
+        im.src = src;
+      });
+
       try {
-        if (!window.moinfoApi) throw new Error('واجهة الخادم غير محمّلة بعد');
-        const imageUrl = await window.moinfoApi.generateAI({
-          prompt,
-          provider: state.settings.provider || 'online-free',
-          template_id: state.currentTemplate.id,
-          text: $('#inputText').value || 'moinfo',
-          style: $('#aiStyleSelect')?.value || 'auto',
-          variations: Number($('#aiVariationsCount')?.value || 1)
-        });
-        await new Promise((resolve, reject) => {
-          const im = new Image();
-          im.crossOrigin = 'anonymous';
-          im.onload = () => {
-            state.uploadedImg = im;
-            renderCanvas();
-            fireConfetti();
-            showToast('تم التوليد الاحترافي بنجاح ✨');
-            resolve();
-          };
-          im.onerror = () => reject(new Error('تعذّر تحميل الصورة المولّدة من الخادم.'));
-          im.src = imageUrl;
-        });
+        let im = null;
+        let modeUsed = '';
+
+        // 1) Try FastAPI backend ONLY if configured or running on a real server host
+        if (window.moinfoApi && (hasCustomBackend || !isStaticHost)) {
+          try {
+            const url = await window.moinfoApi.generateAI({
+              prompt,
+              provider: state.settings.provider || 'online-free',
+              template_id: state.currentTemplate.id,
+              text,
+              style: $('#aiStyleSelect')?.value || 'auto',
+              variations: Number($('#aiVariationsCount')?.value || 1)
+            });
+            im = await loadImage(url, true);
+            modeUsed = 'server';
+          } catch (_backendErr) {
+            im = null;
+          }
+        }
+
+        // 2) Fallback: direct free online AI endpoint (works on GitHub Pages with internet only!)
+        if (!im && navigator.onLine) {
+          const seed = Math.floor(Math.random() * 999999);
+          const freeUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=768&nologo=true&seed=${seed}`;
+          try {
+            im = await loadImage(freeUrl, true);
+            modeUsed = 'online-free';
+          } catch (_netErr) {
+            im = null;
+          }
+        }
+
+        // 3) Safety fallback: procedural studio artwork so the button ALWAYS delivers a usable visual
+        if (!im) {
+          const localUrl = buildProceduralArtDataUrl(state.currentTemplate, text, c1, c2);
+          im = await loadImage(localUrl, false);
+          modeUsed = 'procedural';
+        }
+
+        state.uploadedImg = im;
+        renderCanvas();
+        if (typeof fireConfetti === 'function') fireConfetti();
+        if (modeUsed === 'server') {
+          showToast('تم التوليد الاحترافي عبر الخادم ✨');
+        } else if (modeUsed === 'online-free') {
+          showToast('تم التوليد عبر الإنترنت بنجاح 🌐✨');
+        } else {
+          showToast('تعذّر الوصول لمزوّد AI الخارجي — تم إنشاء تصميم فني فوري محلياً ✨');
+        }
       } catch (err) {
-        showToast(err.message || 'حدث خطأ أثناء التوليد');
+        showToast(err.message || 'تعذّر التوليد حالياً، حاول مرة أخرى');
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
-        updateModeHint();
+        if (typeof updateModeHint === 'function') updateModeHint();
       }
     }
 
