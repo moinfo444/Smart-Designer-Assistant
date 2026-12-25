@@ -1,0 +1,10 @@
+# Optional heavy engines for full production (install on GPU/VPS; not required on free tiers)
+-r requirements.txt
+rembg[cpu]>=2.0.59
+onnxruntime>=1.18.0
+realesrgan>=0.3.0
+basicsr>=1.4.2
+facexlib>=0.3.0
+gfpgan>=1.3.8
+celery[redis]>=5.4.0
+redis>=5.0.0

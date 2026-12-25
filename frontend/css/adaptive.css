@@ -1,0 +1,172 @@
+/* ==========================================================================
+   moinfo AI Studio — Automatic device / browser adaptation
+   Attributes are set by js/adaptive.js from real viewport + pointer + UA data.
+   No manual selector is required by the user.
+   ========================================================================== */
+
+html { --app-vh: 1vh; }
+body { overscroll-behavior-y: none; }
+
+/* ------------------------------ Desktop ------------------------------ */
+html[data-device="desktop"] .mobile-bottom-nav { display: none !important; }
+html[data-device="desktop"] .ws-sidebar { width: auto; }
+html[data-device="desktop"] .ws-inspector[hidden] { display: none; }
+
+/* ------------------------------ Tablet ------------------------------ */
+html[data-device="tablet"] .brand-title span { display: none; }
+html[data-device="tablet"] .header-inner { padding: 10px 14px; }
+html[data-device="tablet"] .mobile-bottom-nav { display: flex; }
+html[data-device="tablet"] .app-footer,
+html[data-device="tablet"] .container { padding-bottom: 78px; }
+
+html[data-device="tablet"][data-orientation="landscape"] .mobile-bottom-nav { display: none; }
+html[data-device="tablet"][data-orientation="landscape"] .app-footer,
+html[data-device="tablet"][data-orientation="landscape"] .container { padding-bottom: 14px; }
+
+html[data-device="tablet"] .modal-workspace {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+html[data-device="tablet"] .split-workspace {
+  grid-template-columns: 272px minmax(0, 1fr) 0;
+  grid-template-rows: 1fr;
+}
+html[data-device="tablet"] .split-workspace:has(.ws-inspector:not([hidden])) {
+  grid-template-columns: 240px minmax(0, 1fr) 248px;
+}
+html[data-device="tablet"] .ws-inspector:not([hidden]) {
+  position: static;
+  height: auto;
+  z-index: auto;
+}
+html[data-device="tablet"] .ws-tool-rail { grid-template-columns: repeat(2, 1fr); }
+html[data-device="tablet"] .studio-grid { grid-template-columns: 1fr; }
+html[data-device="tablet"] .hero-banner h1 { font-size: clamp(20px, 3vw, 28px); }
+
+/* ------------------------------ Mobile ------------------------------ */
+html[data-device="mobile"] {
+  font-size: 15px;
+}
+html[data-device="mobile"] .header-inner {
+  padding: 8px 10px;
+  gap: 6px;
+}
+html[data-device="mobile"] .brand-title span { display: none; }
+html[data-device="mobile"] .brand-title strong { font-size: 16px; }
+html[data-device="mobile"] .brand-logo { width: 34px; height: 34px; font-size: 13px; }
+html[data-device="mobile"] .net-pill,
+html[data-device="mobile"] .credit-pill,
+html[data-device="mobile"] #deviceAutoBadge { display: none; }
+html[data-device="mobile"] .header-actions .btn-sm {
+  padding: 8px 10px;
+  min-height: 40px;
+  font-size: 11px;
+}
+html[data-device="mobile"] #openSettingsBtn { display: none; } /* reachable from footer/toolbar on small screens */
+html[data-device="mobile"] .mobile-bottom-nav { display: flex; }
+html[data-device="mobile"] .container,
+html[data-device="mobile"] .app-footer { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+html[data-device="mobile"] .hero-banner { padding: 14px; }
+html[data-device="mobile"] .hero-banner h1 { font-size: 20px; }
+html[data-device="mobile"] .hero-stats { grid-template-columns: repeat(2, 1fr); }
+html[data-device="mobile"] .nav-tabs {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-device="mobile"] .nav-tabs .tab-btn {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  min-height: 42px;
+}
+html[data-device="mobile"] .studio-grid,
+html[data-device="mobile"] .row-2 { grid-template-columns: 1fr; }
+html[data-device="mobile"] .control-group input,
+html[data-device="mobile"] .control-group select,
+html[data-device="mobile"] .control-group textarea { min-height: 44px; font-size: 16px; } /* 16px prevents iOS zoom */
+
+html[data-device="mobile"] .modal-workspace {
+  width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+html[data-device="mobile"] .modal-workspace .modal-header { padding: 8px 10px; }
+html[data-device="mobile"] .modal-workspace .modal-header h2 { font-size: 15px; }
+html[data-device="mobile"] .split-workspace,
+html[data-device="mobile"] .split-workspace.inspector-closed {
+  grid-template-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+html[data-device="mobile"] .ws-center { order: 1; min-height: 0; }
+html[data-device="mobile"] .ws-sidebar {
+  order: 2;
+  border-left: 0;
+  border-top: 1px solid var(--ws-border);
+  max-height: 38dvh;
+}
+html[data-device="mobile"] .ws-tool-rail {
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px;
+  gap: 5px;
+}
+html[data-device="mobile"] .ws-inspector {
+  order: 3;
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 76dvh;
+  z-index: 95;
+  border-right: 0;
+  border-top: 1px solid var(--ws-border);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, .65);
+}
+html[data-device="mobile"] .ws-viewport { min-height: 220px; }
+html[data-device="mobile"] .ws-stage-toolbar { padding: 5px 7px; }
+html[data-device="mobile"] .ws-center .action-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 10px 0; }
+html[data-device="mobile"] .ws-center .action-bar .btn { flex: 1 1 120px; }
+html[data-device="mobile"] .modal-backdrop { padding: 0; }
+html[data-device="mobile"] .status-notice {
+  top: 56px;
+  width: calc(100vw - 16px);
+  max-width: calc(100vw - 16px);
+  flex-wrap: wrap;
+  padding: 10px;
+}
+
+/* --------------------------- Touch controls --------------------------- */
+html[data-touch="yes"] .tool-btn,
+html[data-touch="yes"] .mnav-item { min-height: 44px; }
+html[data-touch="yes"] .compare-handle { width: 42px; height: 42px; font-size: 18px; }
+html[data-touch="yes"] .compare-divider { width: 4px; }
+html[data-touch="yes"] .variant-card { width: 104px; }
+html[data-touch="yes"] * { -webkit-tap-highlight-color: transparent; }
+html[data-touch="yes"] .btn:hover,
+html[data-touch="yes"] .tool-btn:hover { transform: none; }
+
+/* ------------------------- Browser specifics ------------------------- */
+html[data-browser="safari"] .app-header,
+html[data-browser="safari"] .mobile-bottom-nav {
+  -webkit-backdrop-filter: blur(16px);
+}
+html[data-browser="safari"] .modal-workspace,
+html[data-browser="safari"] .ws-inspector { height: 100dvh; }
+html[data-browser="firefox"] .nav-tabs,
+html[data-browser="firefox"] .variants-strip { scrollbar-width: thin; }
+
+/* ------------------- Low-power / Save-Data devices ------------------- */
+html[data-low-power="yes"] #bgParticles { display: none !important; }
+html[data-low-power="yes"] .app-header,
+html[data-low-power="yes"] .mobile-bottom-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-low-power="yes"] *, *::before, *::after { animation-duration: .01ms !important; }
+
+/* -------------------------- Small heights -------------------------- */
+@media (max-height: 620px) and (orientation: landscape) {
+  .modal-workspace .modal-header { padding: 6px 10px; }
+  .ws-statusline { display: none; }
+  .mobile-bottom-nav { display: none !important; }
+  .container, .app-footer { padding-bottom: 12px; }
+}

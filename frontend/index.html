@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07111f" />
+  <meta name="description" content="moinfo AI Studio — استوديو تصميم احترافي لـ DTF / UV DTF / Sublimation مع محرر طبقات وتصدير جاهز للطباعة" />
+  <title>moinfo — AI Design Studio (93 قالباً احترافياً)</title>
+  <link rel="preload" href="assets/fonts/cairo-arabic-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/legacy.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/workspace.css" />
+  <link rel="stylesheet" href="css/adaptive.css" />
+</head>
+<body>
+  <canvas id="bgParticles"></canvas>
+  <button class="scroll-top-btn" id="scrollTopBtn" title="العودة للأعلى">↑</button>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">mi</div>
+        <div class="brand-title">
+          <strong id="brandNameDisplay">moinfo</strong>
+          <span id="brandSubDisplay">moinfo AI Studio — DTF • UV DTF • Sublimation</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="net-pill" id="deviceAutoBadge" title="التكيّف التلقائي مع الجهاز">⌁ تكيّف تلقائي</span>
+        <span class="net-pill" id="netStatusPill" title="حالة الاتصال">● متصل</span>
+        <span class="credit-pill" id="creditPill" title="رصيد التوليد">—</span>
+        <button class="btn btn-sm" id="authBtn">دخول / حساب</button>
+        <button class="btn btn-sm" id="themeToggleBtn">☀ الوضع الفاتح</button>
+        <button class="btn btn-sm" id="openSettingsBtn">⚙ الإعدادات</button>
+      </div>
+    </div>
+    <div class="progress-track" id="globalProgress" hidden>
+      <div class="progress-fill" id="globalProgressFill"></div>
+      <span class="progress-label" id="globalProgressLabel">جاري المعالجة...</span>
+    </div>
+  </header>
+
+  <div class="status-notice" id="statusNotice" role="status" aria-live="polite" hidden>
+    <div class="status-notice-icon" id="statusNoticeIcon">⚠️</div>
+    <div class="status-notice-body">
+      <strong id="statusNoticeTitle"></strong>
+      <p id="statusNoticeText"></p>
+    </div>
+    <button class="status-notice-action" id="statusNoticeAction"></button>
+    <button class="status-notice-close" id="statusNoticeClose" aria-label="إغلاق">✕</button>
+  </div>
+
+  <main class="container">
+  <main class="container">
+    <section class="hero-banner">
+      <div class="hero-copy">
+        <h1>استوديو moinfo للتأثيرات وتجهيز الملفات</h1>
+        <p>يضم <strong>93 قالباً احترافياً</strong> مصنفة عبر 3 تقنيات متخصصة: <strong>DTF</strong>، <strong>UV DTF</strong>، و<strong>سبليميشن</strong> — مع ميزات مستلهمة من <strong>Gaoding</strong> و<strong>Meitu DesignKit</strong> و<strong>DTF Gang Sheet</strong> (تجميع الرول التلقائي، مرآة السبليميشن، قناة الأبيض، وهوامش الأمان).</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>93</strong><span>قالب جاهز</span></div>
+        <div class="stat-pill"><strong>3</strong><span>تقنيات أساسية</span></div>
+        <div class="stat-pill"><strong id="dpiBadge">300</strong><span>دقة DPI</span></div>
+        <div class="stat-pill"><strong id="gangCountBadge">0</strong><span>في الرول</span></div>
+      </div>
+    </section>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="templates">🎨 القوالب (93)</button>
+      <button class="tab-btn" data-tab="commerce">🧠 مختبر الأعمال الذكي</button>
+      <button class="tab-btn" data-tab="cups">🥤 قوالب الأكواب الورقية</button>
+      <button class="tab-btn" data-tab="boxes">📦 قوالب البوكسات</button>
+      <button class="tab-btn" data-tab="prompt-ai">✨ مهندس البرومبت AI</button>
+      <button class="tab-btn" data-tab="gang">📐 لوحة تجميع الرول (Gang Sheet)</button>
+      <button class="tab-btn" data-tab="history">🗂️ سجل الأعمال</button>
+
+      <button class="tab-btn" data-tab="production">⚙ الإنتاج الاحترافي (Vector / تطريز / DPI)</button>
+    </nav>
+
+    <!-- Templates Tab -->
+    <section id="tab-templates" class="panel-section active">
+      <div class="toolbar">
+        <div class="filter-chips" id="filterChips">
+          <button class="chip active" data-cat="all">الكل (93)</button>
+          <button class="chip" data-cat="DTF">DTF (35)</button>
+          <button class="chip" data-cat="UV DTF">UV DTF (31)</button>
+          <button class="chip" data-cat="Sublimation">سبليميشن (27)</button>
+          <button class="chip" data-cat="text">قوالب نصية</button>
+          <button class="chip" data-cat="fav">★ المفضلة</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="ابحث باسم القالب أو التقنية..." />
+        </div>
+      </div>
+      <div class="templates-grid" id="templatesGrid"></div>
+      <div class="pagination-bar" id="paginationBar"></div>
+    </section>
+
+    <!-- Smart Commerce Lab Tab (Original Arabic workflow inspired by modern AI design hubs) -->
+    <section id="tab-commerce" class="panel-section">
+      <div class="commerce-brief">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <h2 style="font-size:20px;font-weight:900;">🧠 مختبر الأعمال الذكي — منصة المهارات التجارية</h2>
+            <p style="font-size:12.8px;color:var(--text-muted);">اكتب فكرة حملتك أو منتجك لتقترح المنصة تلقائياً المهارة المناسبة، المقاس الأمثل، عنواناً تسويقياً، وبرومبت جاهزاً — مع تصميم بطاقة تفاعلية فورية.</p>
+          </div>
+          <span class="tag-mini">تصميم أصلي خاص بـ moinfo</span>
+        </div>
+        <div class="commerce-brief-row">
+          <input type="text" id="commBriefInput" placeholder="مثال: عرض خصم 30% على قهوة مختصة — أو: باقة صور عطور فاخرة للمتجر..." />
+          <button class="btn btn-primary" id="commAnalyzeBtn">✨ تحليل وبناء التصميم</button>
+        </div>
+        <div id="commBriefResult" style="margin-top:10px;font-size:12.5px;color:var(--yellow);font-weight:700;"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-chips" id="commFilterChips">
+          <button class="chip active" data-ccat="all">الكل (24)</button>
+          <button class="chip" data-ccat="ecom">تجارة إلكترونية</button>
+          <button class="chip" data-ccat="pod">أزياء وPOD</button>
+          <button class="chip" data-ccat="brand">هوية وتغليف</button>
+          <button class="chip" data-ccat="poster">بوسترات وعروض</button>
+          <button class="chip" data-ccat="social">تواصل اجتماعي</button>
+          <button class="chip" data-ccat="image">معالجة صور</button>
+        </div>
+      </div>
+
+      <div class="skills-grid" id="commSkillsGrid"></div>
+
+      <div class="gang-layout">
+        <div class="info-card">
+          <h3 id="commActiveTitle">⚡ منشئ البطاقة التجارية التفاعلي</h3>
+          <p id="commActiveDesc" style="font-size:12px;color:var(--text-muted);">اختر أي مهارة من الأعلى لتفعيل إعداداتها تلقائياً على اللوحة.</p>
+          <div class="control-group">
+            <label>مقاس المخرجات</label>
+            <select id="commAspect">
+              <option value="1:1">مربع متجر / انستقرام (1080×1080 · 1:1)</option>
+              <option value="4:5">منشور تفاعلي (1080×1350 · 4:5)</option>
+              <option value="9:16">ستوري / تيك توك (1080×1920 · 9:16)</option>
+              <option value="16:9">غلاف يوتيوب / عرض (1920×1080 · 16:9)</option>
+              <option value="A4">بوستر A4 (210×297 مم)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>العنوان الرئيسي</label>
+            <input type="text" id="commHeadline" value="عرض خاص لفترة محدودة" />
+          </div>
+          <div class="control-group">
+            <label>الوصف المختصر</label>
+            <input type="text" id="commSubline" value="جودة استثنائية وتوصيل سريع لجميع المناطق" />
+          </div>
+          <div class="row-2">
+            <div class="control-group">
+              <label>شارة الترويج</label>
+              <input type="text" id="commBadge" value="خصم 30%" />
+            </div>
+            <div class="control-group">
+              <label>نص الزر (CTA)</label>
+              <input type="text" id="commCta" value="اطلب الآن" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label>صورة المنتج (اختياري)</label>
+            <label class="upload-drop" for="commImageUpload">
+              📁 ارفع صورة المنتج
+              <input type="file" id="commImageUpload" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <div class="toggles-grid">
+            <label class="toggle-pill"><span>خلفية بيضاء</span><input type="checkbox" id="commWhiteBg" /></label>
+            <label class="toggle-pill"><span>إطار ذهبي</span><input type="checkbox" id="commGoldFrame" checked /></label>
+          </div>
+          <button class="btn btn-primary" id="commDownloadPngBtn">⬇️ تحميل PNG</button>
+          <button class="btn btn-blue" id="commDownloadPdfBtn">📄 حفظ PDF</button>
+          <button class="btn btn-yellow" id="commCopyPromptBtn">📋 نسخ برومبت AI</button>
+        </div>
+        <div class="preview-stage" style="min-height:460px;">
+          <canvas id="commCanvas" width="760" height="520"></canvas>
+          <div class="preview-meta" id="commMeta"></div>
+          <div class="prompt-box" style="width:100%;">
+            <strong style="font-size:12px;">برومبت توليد احترافي للمهارة المختارة:</strong>
+            <pre id="commPromptOut"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paper Cup Templates Tab -->
+    <section id="tab-cups" class="panel-section">
+      <div class="gang-layout">
+        <div class="info-card">
+          <h3>🥤 قوالب الأكواب الورقية (Dieline)</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);">باترون مخروطي منحني بمقاسات دقيقة بالمليمتر جاهز لبرامج القص (Illustrator / CorelDRAW / SignMaster / Sure Cuts A Lot) والإنتاج المباشر.</p>
+          <div class="control-group">
+            <label>مقاس الكوب الورقي</label>
+            <select id="cupSizeSelect">
+              <option value="4oz">4oz إسبريسو (علوي 62 × سفلي 45 × ارتفاع 60 مم)</option>
+              <option value="7oz">7oz شاي (علوي 73 × سفلي 52 × ارتفاع 80 مم)</option>
+              <option value="8oz" selected>8oz قهوة وسط (علوي 80 × سفلي 56 × ارتفاع 92 مم)</option>
+              <option value="12oz">12oz كبير (علوي 90 × سفلي 60 × ارتفاع 112 مم)</option>
+              <option value="16oz">16oz عائلي (علوي 90 × سفلي 62 × ارتفاع 137 مم)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>ارفع شعار أو تصميم الكوب</label>
+            <label class="upload-drop" for="cupImageUpload">
+              📁 اضغط لرفع صورة PNG / JPG / WebP
+              <input type="file" id="cupImageUpload" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <div class="row-2">
+            <div class="control-group">
+              <label>لون خلفية الكوب</label>
+              <input type="color" id="cupBgColor" value="#ffffff" />
+            </div>
+            <div class="control-group">
+              <label>الدقة (DPI)</label>
+              <input type="text" id="cupDpiInput" value="300" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label>تكبير التصميم <span id="cupScaleVal">100%</span></label>
+            <input type="range" id="cupScale" min="30" max="220" value="100" />
+          </div>
+          <div class="row-2">
+            <div class="control-group">
+              <label>إزاحة أفقية <span id="cupOffXVal">0</span></label>
+              <input type="range" id="cupOffX" min="-180" max="180" value="0" />
+            </div>
+            <div class="control-group">
+              <label>إزاحة رأسية <span id="cupOffYVal">0</span></label>
+              <input type="range" id="cupOffY" min="-120" max="120" value="0" />
+            </div>
+          </div>
+          <div class="toggles-grid">
+            <label class="toggle-pill"><span>خط القص</span><input type="checkbox" id="cupShowCut" checked /></label>
+            <label class="toggle-pill"><span>لسان اللصق</span><input type="checkbox" id="cupShowGlue" checked /></label>
+            <label class="toggle-pill"><span>هامش النزف</span><input type="checkbox" id="cupShowBleed" checked /></label>
+            <label class="toggle-pill"><span>تكرار الشعار</span><input type="checkbox" id="cupRepeat" /></label>
+          </div>
+          <button class="btn btn-primary" id="cupDownloadSvgBtn">📐 تصدير SVG (1:1 للقص)</button>
+          <button class="btn btn-blue" id="cupDownloadPdfBtn">📄 حفظ PDF بمقاس حقيقي</button>
+          <button class="btn btn-yellow" id="cupDownloadPngBtn">⬇️ تحميل PNG عالي الدقة</button>
+          <button class="btn" id="cupDownloadEpsBtn">🗂️ تصدير EPS (Corel / AI)</button>
+        </div>
+        <div class="preview-stage" style="min-height:460px;">
+          <canvas id="cupCanvas" width="840" height="520"></canvas>
+          <div class="preview-meta" id="cupMeta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gang Sheet Builder Tab -->
+    <section id="tab-gang" class="panel-section">
+      <div class="gang-layout">
+        <div class="info-card">
+          <h3>إعداد لوحة التجميع (Auto-Nest)</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);">ميزة مستلهمة من أدوات DTF Gang Sheet لتوفير المساحة على الرول وتصدير لوحة واحدة جاهزة.</p>
+          <div class="control-group">
+            <label>مقاس اللوحة / الرول</label>
+            <select id="gangSize">
+              <option value="58x100">رول DTF قياسي (58 × 100 سم)</option>
+              <option value="30x42">لوحة UV DTF (30 × 42 سم)</option>
+              <option value="a3">لوحة A3 (29.7 × 42 سم)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>الفراغ بين العناصر <span id="gangGapVal">12 px</span></label>
+            <input type="range" id="gangGap" min="4" max="32" value="12" />
+          </div>
+          <div class="row-2">
+            <div class="control-group">
+              <label>تكرار مصفوفي</label>
+              <select id="gangRepeat">
+                <option value="1">1× (كما هي)</option>
+                <option value="2">2× لكل عنصر</option>
+                <option value="4">4× لكل عنصر</option>
+                <option value="6">6× لكل عنصر</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>علامات محاذاة</label>
+              <label class="toggle-pill" style="margin-top:2px;"><span>إظهار Marks</span><input type="checkbox" id="gangMarks" checked /></label>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="autoNestBtn">⚡ ترتيب تلقائي (Auto-Nest)</button>
+          <button class="btn btn-blue" id="downloadGangBtn">⬇️ تحميل اللوحة PNG</button>
+          <button class="btn btn-yellow" id="downloadGangPdfBtn">📄 حفظ اللوحة PDF</button>
+          <button class="btn btn-danger" id="clearGangBtn">🗑️ تفريغ اللوحة</button>
+          <div id="gangStats" style="font-size:12px;color:var(--yellow);font-weight:700;margin-top:4px;"></div>
+        </div>
+        <div class="preview-stage" style="min-height:420px;">
+          <canvas id="gangCanvas" width="840" height="520"></canvas>
+          <div class="preview-meta">
+            <span>أضف تصاميمك من داخل أي قالب بالضغط على «➕ أضف إلى الرول»</span>
+            <span id="gangItemsInfo">0 عناصر</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Box Dielines Tab -->
+    <section id="tab-boxes" class="panel-section">
+      <div class="gang-layout">
+        <div class="info-card">
+          <h3>📦 مصمم قوالب البوكسات (Dieline)</h3>
+          <p style="font-size:12.2px;color:var(--text-muted);">اختر شكل البوكس، أدخل الطول والعرض والارتفاع وسمك الورق يدوياً، ثم ارفع الصورة لتوزيعها تلقائياً على الأوجه والتصدير بمقاس 1:1.</p>
+          <div class="control-group">
+            <label>شكل البوكس</label>
+            <select id="boxType">
+              <option value="tuck">بوكس عادي بقفل علوي (Tuck-End)</option>
+              <option value="mailer">بوكس هدايا / مغناطيسي (Mailer Lid)</option>
+              <option value="pillow">بوكس مخدة (Pillow Box)</option>
+              <option value="pyramid">بوكس هرمي مثلث (Pyramid Box)</option>
+              <option value="handle">بوكس بيد حمل (Handle Box)</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="control-group">
+              <label>الطول L (مم)</label>
+              <input type="text" id="boxL" value="120" />
+            </div>
+            <div class="control-group">
+              <label>العرض W (مم)</label>
+              <input type="text" id="boxW" value="80" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="control-group">
+              <label>الارتفاع H (مم)</label>
+              <input type="text" id="boxH" value="150" />
+            </div>
+            <div class="control-group">
+              <label>سمك الورق / الخامة (مم)</label>
+              <input type="text" id="boxThick" value="0.5" />
+            </div>
+          </div>
+          <div class="control-group">
+            <label>ارفع الصورة فقط (تتوزع تلقائياً على البوكس)</label>
+            <label class="upload-drop" for="boxImageUpload">
+              📁 اضغط لرفع الصورة PNG / JPG / WebP
+              <input type="file" id="boxImageUpload" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <div class="row-2">
+            <div class="control-group">
+              <label>خلفية البوكس</label>
+              <input type="color" id="boxBgColor" value="#ffffff" />
+            </div>
+            <div class="control-group">
+              <label>نمط التوزيع</label>
+              <select id="boxImgMode">
+                <option value="panels">وضع داخل كل وجه</option>
+                <option value="cover">تغطية كاملة للباترون</option>
+              </select>
+            </div>
+          </div>
+          <div class="toggles-grid">
+            <label class="toggle-pill"><span>خط القص (أحمر)</span><input type="checkbox" id="boxShowCut" checked /></label>
+            <label class="toggle-pill"><span>خط الثني (أزرق)</span><input type="checkbox" id="boxShowFold" checked /></label>
+            <label class="toggle-pill"><span>هامش نزف 3مم</span><input type="checkbox" id="boxShowBleed" checked /></label>
+            <label class="toggle-pill"><span>أبعاد رقمية</span><input type="checkbox" id="boxShowDims" checked /></label>
+          </div>
+          <button class="btn btn-primary" id="boxDownloadSvgBtn">📐 تصدير SVG (1:1 للقص)</button>
+          <button class="btn btn-blue" id="boxDownloadPdfBtn">📄 حفظ PDF بمقاس حقيقي</button>
+          <button class="btn btn-yellow" id="boxDownloadEpsBtn">🗂️ تصدير EPS (Corel / AI)</button>
+          <button class="btn" id="boxDownloadPngBtn">⬇️ تحميل PNG</button>
+        </div>
+        <div class="preview-stage" style="min-height:470px;">
+          <canvas id="boxCanvas" width="880" height="540"></canvas>
+          <div class="preview-meta" id="boxMeta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Prompt Architect Tab -->
+    <section id="tab-prompt-ai" class="panel-section">
+      <div class="commerce-brief">
+        <h2 style="font-size:20px;font-weight:900;">✨ مهندس البرومبت الاحترافي (AI Prompt Architect)</h2>
+        <p style="font-size:12.8px;color:var(--text-muted);">اكتب طلبك واختر المنصة (مجانية أو متخصصة بالجرافيك) والمهارة مفتوحة المصدر من GitHub؛ سيقوم البرومبت الناتج بتوجيه منصة الذكاء الاصطناعي أولاً لتثبيت/استخدام المهارة ثم تنفيذ طلبك باحترافية.</p>
+        <div class="commerce-brief-row">
+          <input type="text" id="paRequest" placeholder="اكتب طلبك بالتفصيل... مثال: تصميم شعار عربي ثلاثي الأبعاد لمتجر عطور فاخرة مع خلفية شفافة" />
+        </div>
+        <div class="row-2" style="margin-top:12px;">
+          <div class="control-group" style="margin-bottom:0;">
+            <label>المنصة المستهدفة (مجانية / جرافيك متخصصة)</label>
+            <select id="paPlatform">
+              <optgroup label="منصات ذكاء اصطناعي مجانية وعامة">
+                <option value="Qwen">Qwen — كوين (مجانية · صور وتصميم)</option>
+                <option value="DeepSeek">DeepSeek — ديب سيك (مجانية)</option>
+                <option value="Gemini">Google Gemini (مجانية · صور)</option>
+                <option value="ChatGPT">ChatGPT Free (مجانية)</option>
+              </optgroup>
+              <optgroup label="منصات صور وتصميم مجانية">
+                <option value="Ideogram Free">Ideogram Free (نصوص وشعارات)</option>
+                <option value="Leonardo AI">Leonardo AI Free</option>
+                <option value="Microsoft Designer">Microsoft Designer (مجانية)</option>
+                <option value="Bing Image Creator">Bing Image Creator (مجانية)</option>
+                <option value="Krea AI">Krea AI Free (صور وتحسين)</option>
+                <option value="Playground AI">Playground AI (مجانية)</option>
+                <option value="HuggingFace Flux">Hugging Face / Flux Spaces</option>
+              </optgroup>
+              <optgroup label="منصات جرافيك متخصصة">
+                <option value="Midjourney v6">Midjourney (احترافية)</option>
+                <option value="Recraft V3">Recraft V3 (فيكتور وشعارات)</option>
+                <option value="Adobe Firefly">Adobe Firefly</option>
+                <option value="Flux Pro">Flux Pro / Ultra</option>
+                <option value="Stable Diffusion / ComfyUI">Stable Diffusion / ComfyUI</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="control-group" style="margin-bottom:0;">
+            <label>لغة وأسلوب البرومبت</label>
+            <select id="paStyle">
+              <option value="print-pro">إخراج طباعي / جرافيك تجاري (300 DPI)</option>
+              <option value="vector-clean">فيكتور مسطّح ونقي (شعارات وقص)</option>
+              <option value="3d-studio">مجسم 3D بإضاءة استوديو احترافية</option>
+              <option value="photoreal">واقعي فائق الدقة (تصوير منتجات)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <h3>اختر المهارة مفتوحة المصدر من GitHub (أو أضف مهارة مخصصة):</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-blue" id="autoSyncSkillsBtn">🔄 جلب تحديثات GitHub تلقائياً</button>
+          <button class="btn btn-sm btn-yellow" id="toggleAddSkillBtn">➕ إضافة مهارة GitHub جديدة</button>
+        </div>
+      </div>
+
+      <div id="addSkillForm" class="info-card" style="display:none;margin-bottom:14px;">
+        <div class="row-2">
+          <div class="control-group"><label>اسم المهارة / المستودع</label><input type="text" id="newSkillName" placeholder="مثال: owner/repo" /></div>
+          <div class="control-group"><label>رابط GitHub</label><input type="text" id="newSkillUrl" placeholder="https://github.com/..." /></div>
+        </div>
+        <div class="row-2">
+          <div class="control-group"><label>ماذا تفعل المهارة؟</label><input type="text" id="newSkillWhat" placeholder="وصف مختصر لوظيفتها" /></div>
+          <div class="control-group"><label>فائدتها في الطلب</label><input type="text" id="newSkillBenefit" placeholder="كيف ترفع جودة النتيجة؟" /></div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="saveNewSkillBtn">حفظ وإضافة المهارة</button>
+      </div>
+
+      <div class="skills-grid" id="paSkillsGrid"></div>
+
+      <div class="info-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h3>البرومبت الاحترافي الناتج (يبدأ بأمر استخدام/تثبيت المهارة أولاً)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="paBuildBtn">⚡ توليد البرومبت</button>
+            <button class="btn btn-blue btn-sm" id="paCopyBtn">📋 نسخ البرومبت</button>
+            <button class="btn btn-sm" id="paDownloadMdBtn">⬇️ تحميل .md</button>
+          </div>
+        </div>
+        <pre id="paOutput" style="background:var(--bg-main);border:1px solid var(--border);border-radius:12px;padding:14px;color:#fde047;white-space:pre-wrap;direction:ltr;text-align:left;font-size:12.5px;line-height:1.6;min-height:140px;"></pre>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button class="btn btn-primary" id="paCopyAndOpenBtn" style="flex:1 1 260px;padding:12px 18px;font-size:14.5px;">🚀 نسخ البرومبت وفتح المنصة المختارة مباشرة (للصق فقط)</button>
+          <span id="paSyncStatus" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- History Tab -->
+    <section id="tab-history" class="panel-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+        <h2>سجل التصاميم المحفوظة</h2>
+        <button class="btn btn-sm btn-danger" id="clearHistoryBtn">🗑️ مسح السجل</button>
+      </div>
+      <div id="historyContainer"></div>
+    </section>
+
+
+  </main>
+
+  <footer class="app-footer">
+    <div>© 2026 جميع الحقوق محفوظة — <strong>محمد عيد الحميد حسن</strong> | <strong>moinfo</strong></div>
+    <div>للتواصل: <a href="mailto:moinfo444@gmail.com">moinfo444@gmail.com</a></div>
+  </footer>
+
+    <!-- Production Tab -->
+    <section id="tab-production" class="panel-section">
+      <div class="info-card" style="margin-bottom:14px;">
+        <h2>⚙ محرك الإنتاج الاحترافي على الخادم</h2>
+        <p style="font-size:12.5px;color:var(--text-muted);">
+          معالجة حقيقية غير متزامنة (Background Tasks / Celery) باستخدام نماذج مفتوحة المصدر:
+          <strong>rembg</strong> لعزل الخلفية ONNX، <strong>Real-ESRGAN</strong> لرفع الدقة 4×،
+          <strong>VTracer</strong> لتحويل إلى SVG متعدد الألوان، <strong>pyembroidery</strong> لتصدير DST/PES/EXP/JEF،
+          وتصدير <strong>PDF + TIFF بقناة الأبيض Spot White</strong> لـ Maintop وRIIN وPhotoPrint.
+        </p>
+        <div id="prodCapabilities" class="capabilities-row"></div>
+      </div>
+      <div class="studio-grid">
+        <div>
+          <div class="control-group">
+            <label>ارفع ملف التصميم (PNG / JPG / WebP)</label>
+            <label class="upload-drop" for="prodFile">⬆ اختر صورة للمعالجة الاحترافية<input type="file" id="prodFile" accept="image/*" /></label>
+          </div>
+          <div class="control-group">
+            <label>العملية</label>
+            <select id="prodOperation">
+              <option value="rembg">عزل خلفية ذكي (rembg ONNX)</option>
+              <option value="upscale">رفع دقة 4× وترميم الحواف (Real-ESRGAN)</option>
+              <option value="vectorize">تحويل إلى Vector SVG متعدد الألوان (VTracer)</option>
+              <option value="embroidery">تصدير ملف تطريز (pyembroidery)</option>
+              <option value="spot-white">إنتاج PDF + TIFF بقناة الأبيض Spot White</option>
+              <option value="mockup">معاينة Mockup فوتوغرافي</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div class="control-group"><label>صيغة التطريز</label>
+              <select id="prodFmt"><option>DST</option><option>PES</option><option>EXP</option><option>JEF</option><option>VP3</option></select>
+            </div>
+            <div class="control-group"><label>مضاعف التكبير</label>
+              <select id="prodScale"><option value="2">2×</option><option value="4" selected>4×</option></select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="control-group"><label>العرض (مم)</label><input type="number" id="prodWidthMm" value="300" min="10" max="3000" /></div>
+            <div class="control-group"><label>الارتفاع (مم)</label><input type="number" id="prodHeightMm" value="400" min="10" max="3000" /></div>
+          </div>
+          <div class="row-2">
+            <div class="control-group"><label>دقة DPI</label><select id="prodDpi"><option>300</option><option>600</option></select></div>
+            <div class="control-group"><label>White Choke (px)</label><input type="number" id="prodChoke" value="1" min="0" max="4" /></div>
+          </div>
+          <div class="control-group">
+            <label>نوع Mockup</label>
+            <select id="prodMockupKind">
+              <option value="tshirt">تيشيرت</option><option value="hoodie">هودي</option>
+              <option value="mug">كوب</option><option value="tumbler">تمبلر</option>
+              <option value="perfume">زجاجة عطر</option><option value="giftbox">علبة هدايا</option>
+              <option value="box3d">بوكس ثلاثي الأبعاد</option><option value="poster">بوستر</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="prodRunBtn" style="width:100%;">🚀 تشغيل المعالجة على الخادم</button>
+        </div>
+        <div>
+          <div class="preview-stage" id="prodResultStage">
+            <div id="prodResult" style="min-height:340px;display:grid;place-items:center;color:var(--text-muted);font-size:13px;">
+              ستظهر نتيجة المعالجة هنا بعد اكتمال المهمة
+            </div>
+            <div class="preview-meta" id="prodMeta"></div>
+          </div>
+          <div class="action-bar" id="prodDownloads"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <div>© 2026 جميع الحقوق محفوظة — <strong>محمد عيد الحميد حسن</strong> | <strong>moinfo</strong></div>
+    <div>للتواصل: <a href="mailto:moinfo444@gmail.com">moinfo444@gmail.com</a></div>
+  </footer>
+
+  <!-- Split Workspace Studio Modal -->
+  <div class="modal-backdrop" id="studioModal">
+    <div class="modal modal-workspace">
+      <div class="modal-header">
+        <div>
+          <h2 id="studioTitle">تشغيل القالب</h2>
+          <span id="studioSubtitle" style="font-size:12px;color:var(--text-muted);"></span>
+        </div>
+        <div class="ws-header-tools">
+          <button class="btn btn-sm" id="toggleLayersBtn" title="محرر الطبقات">🧩 الطبقات</button>
+          <button class="btn btn-sm" id="closeStudioBtn">✕ إغلاق</button>
+        </div>
+      </div>
+      <div class="modal-body ws-root">
+        <div class="split-workspace" id="splitWorkspace">
+          <aside class="ws-sidebar" aria-label="أدوات القالب">
+            <div class="ws-tool-rail">
+              <button class="tool-btn" id="wsQuickUploadBtn" title="رفع صورة بلمسة واحدة">⬆ رفع</button>
+              <button class="tool-btn" id="wsQuickAiBtn" title="توليد بالذكاء الاصطناعي">✨ توليد</button>
+              <button class="tool-btn" id="wsQuickCompareBtn" title="مقارنة قبل / بعد">◧ مقارنة</button>
+              <button class="tool-btn" id="wsQuickFitBtn" title="ملاءمة المعاينة">⤢ ملاءمة</button>
+              <input type="file" id="wsQuickUploadInput" accept="image/*" hidden />
+            </div>
+            <div class="ws-controls">
+          <div>
+            <div class="control-group">
+              <label>النص / الشعار</label>
+              <input type="text" id="inputText" value="moinfo" />
+            </div>
+            <div class="control-group">
+              <label>نص ثانوي (اختياري)</label>
+              <input type="text" id="inputSubText" value="DESIGN STUDIO PRO" />
+            </div>
+            <div id="imageInputsBlock" class="control-group">
+              <label>ارفع صورة أو شعاراً</label>
+              <label class="upload-drop" for="imageUpload">
+                📁 اضغط هنا لرفع PNG / JPG / WebP
+                <input type="file" id="imageUpload" accept="image/*" style="display:none;" />
+              </label>
+              <div style="display:flex;gap:7px;margin-top:7px;">
+                <button class="btn btn-sm" id="useDemoLogoBtn" style="flex:1;">✨ شعار تجريبي</button>
+                <button class="btn btn-sm" id="useDemoCarBtn" style="flex:1;">🚗 سيارة</button>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="control-group">
+                <label>اللون الأساسي</label>
+                <input type="color" id="primaryColor" value="#f97316" />
+              </div>
+              <div class="control-group">
+                <label>اللون الثانوي</label>
+                <input type="color" id="secondaryColor" value="#0ea5e9" />
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label>شدة التأثير <span id="intensityVal">75%</span></label>
+              <input type="range" id="effectIntensity" min="10" max="100" value="75" />
+            </div>
+            <div class="control-group">
+              <label>التباين / العتبة <span id="contrastVal">55%</span></label>
+              <input type="range" id="effectContrast" min="10" max="100" value="55" />
+            </div>
+
+            <div class="control-group">
+              <label>المقاس (ورق / أكواب / لارج فورمات / يدوي)</label>
+              <select id="printSize">
+                <optgroup label="مقاسات الورق">
+                  <option value="90x55mm">بطاقة أعمال (9 × 5.5 سم)</option>
+                  <option value="105x148mm">A6 (10.5 × 14.8 سم)</option>
+                  <option value="148x210mm">A5 (14.8 × 21 سم)</option>
+                  <option value="210x297mm">A4 (21 × 29.7 سم)</option>
+                  <option value="297x420mm">A3 (29.7 × 42 سم)</option>
+                  <option value="420x594mm">A2 (42 × 59.4 سم)</option>
+                  <option value="594x841mm">A1 (59.4 × 84.1 سم)</option>
+                  <option value="841x1189mm">A0 (84.1 × 118.9 سم)</option>
+                  <option value="176x250mm">B5 (17.6 × 25 سم)</option>
+                  <option value="216x279mm">Letter (21.6 × 27.9 سم)</option>
+                </optgroup>
+                <optgroup label="مقاسات الأكواب">
+                  <option value="200x95mm">كوب سيراميك 11oz (20 × 9.5 سم)</option>
+                  <option value="210x105mm">كوب سيراميك 15oz (21 × 10.5 سم)</option>
+                  <option value="236x208mm">تمبلر نحيف 20oz (23.6 × 20.8 سم)</option>
+                  <option value="254x235mm">تمبلر 30oz (25.4 × 23.5 سم)</option>
+                  <option value="100x100mm">ستيكر (10 × 10 سم)</option>
+                </optgroup>
+                <optgroup label="ملابس ولارج فورمات">
+                  <option value="300x400mm" selected>تيشيرت صدر (30 × 40 سم)</option>
+                  <option value="320x420mm">هودي ظهر (32 × 42 سم)</option>
+                  <option value="580x1000mm">رول DTF قياسي (58 × 100 سم)</option>
+                  <option value="300x420mm">لوحة UV DTF (30 × 42 سم)</option>
+                  <option value="850x2000mm">رول أب (85 × 200 سم)</option>
+                  <option value="1000x2000mm">بنر لارج فورمات (100 × 200 سم)</option>
+                  <option value="1500x3000mm">فليكس / واجهة (150 × 300 سم)</option>
+                  <option value="3000x2300mm">بوب أب عرض (300 × 230 سم)</option>
+                </optgroup>
+                <option value="custom">✏️ مقاس يدوي مخصص</option>
+              </select>
+            </div>
+            <div class="row-2" id="customSizeRow" style="display:none;">
+              <div class="control-group">
+                <label>العرض</label>
+                <input type="text" id="customW" value="30" />
+              </div>
+              <div class="control-group">
+                <label>الارتفاع / الوحدة</label>
+                <div style="display:flex;gap:5px;">
+                  <input type="text" id="customH" value="40" style="flex:1;" />
+                  <select id="customUnit" style="width:68px;">
+                    <option value="cm" selected>سم</option>
+                    <option value="mm">مم</option>
+                    <option value="px">px</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="control-group">
+              <label>الدقة (DPI) — يمكنك الكتابة يدوياً</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="printDpi" value="300" style="flex:1;" list="dpiPresets" />
+                <datalist id="dpiPresets">
+                  <option value="72"></option>
+                  <option value="150"></option>
+                  <option value="300"></option>
+                  <option value="600"></option>
+                  <option value="1200"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <div class="toggles-grid">
+              <label class="toggle-pill"><span>خلفية شفافة</span><input type="checkbox" id="transparentBg" /></label>
+              <label class="toggle-pill"><span>مرآة (Mirror)</span><input type="checkbox" id="mirrorToggle" /></label>
+              <label class="toggle-pill"><span>قناة الأبيض</span><input type="checkbox" id="spotWhiteToggle" /></label>
+              <label class="toggle-pill"><span>هوامش القص</span><input type="checkbox" id="bleedToggle" /></label>
+            </div>
+
+            <div class="row-2">
+              <div class="control-group">
+                <label>ترتيب الطبقات (RIP)</label>
+                <select id="layerStack">
+                  <option value="cmyk-w">CMYK + W (قياسي)</option>
+                  <option value="cwc">C+W+C (زجاج وجهين)</option>
+                  <option value="varnish">W + CMYK + ورنيش 3D</option>
+                  <option value="foil">تذهيب / فويل + ورنيش</option>
+                  <option value="no-white">بدون أبيض (جيلي/سبليميشن)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>تقليص الأبيض <span id="chokeVal">1 px</span></label>
+                <input type="range" id="whiteChoke" min="0" max="4" value="1" />
+              </div>
+            </div>
+            <div class="control-group">
+              <label>معاينة على منتج (Mockup)</label>
+              <select id="mockupMode">
+                <option value="none">بدون Mockup (ملف خام)</option>
+                <option value="tshirt">تيشيرت داكن</option>
+                <option value="mug">كوب سيراميك</option>
+                <option value="hoodie">هودي فوتوغرافي</option>
+                <option value="tumbler">تمبلر 360°</option>
+                <option value="perfume">زجاجة عطر</option>
+                <option value="giftbox">علبة هدايا</option>
+                <option value="box3d">بوكس ثلاثي الأبعاد</option>
+                <option value="poster">إطار بوستر</option>
+              </select>
+            </div>
+
+            <div class="ai-controls-row">
+              <div>
+                <label for="aiStyleSelect">اتجاه التصميم الفني</label>
+                <select id="aiStyleSelect"><option value="auto">✨ تنويع تلقائي ذكي (مختلف كل مرة)</option></select>
+              </div>
+              <div>
+                <label for="aiVariationsCount">عدد التنويعات في الضغطة</label>
+                <select id="aiVariationsCount">
+                  <option value="1">تصميم واحد</option>
+                  <option value="2">تنويعان مختلفان</option>
+                  <option value="3" selected>3 تنويعات مختلفة</option>
+                  <option value="4">4 تنويعات مختلفة</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="aiGenerateOnlineBtn" style="width:100%;margin-bottom:8px;">🌐 توليد بالذكاء الاصطناعي (يتطلب إنترنت فقط)</button>
+            <button class="btn btn-blue" id="renderBtn" style="width:100%;">⚡ تطبيق التأثيرات على المعاينة</button>
+            <div id="studioModeHint" style="margin-top:8px;font-size:11.6px;color:var(--text-muted);text-align:center;"></div>
+          </div>
+            </div>
+          </aside>
+
+          <section class="ws-center" aria-label="منطقة المعاينة">
+            <div class="ws-stage-toolbar">
+              <div class="zoom-group">
+                <button class="tool-btn" id="zoomOutBtn" aria-label="تصغير">−</button>
+                <span id="zoomLevelLabel">100%</span>
+                <button class="tool-btn" id="zoomInBtn" aria-label="تكبير">+</button>
+                <button class="tool-btn" id="zoomFitBtn" title="ملاءمة">⤢</button>
+                <button class="tool-btn" id="zoomResetBtn" title="إعادة ضبط">1:1</button>
+              </div>
+              <div class="toolbar-group">
+                <button class="tool-btn" id="compareToggleBtn">◧ قبل / بعد</button>
+                <button class="tool-btn" id="panToggleBtn" title="تحريك المعاينة بالسحب">✋ تحريك</button>
+              </div>
+            </div>
+
+            <div class="ws-viewport" id="wsViewport">
+              <div class="ws-transform" id="wsTransform">
+<div class="preview-stage">
+              <canvas id="studioCanvas" width="640" height="440"></canvas>
+              <div class="preview-meta" id="previewMeta"></div>
+              <div class="preview-meta" id="pressSpecCard" style="border-color:rgba(250,204,21,0.35);color:var(--yellow);"></div>
+            </div>
+            <div class="acti
+                <div class="compare-wrap" id="compareWrap" hidden>
+                  <div class="compare-before" id="compareBefore"></div>
+                  <div class="compare-divider" id="compareDivider">
+                    <span class="compare-handle">⇄</span>
+                  </div>
+                  <span class="compare-label before">قبل</span>
+                  <span class="compare-label after">بعد</span>
+                </div>
+              </div>
+            </div>
+            <div class="ws-statusline" id="wsStatusLine">اسحب للتحريك • Ctrl+عجلة الفأرة للتكبير • Ctrl+0 للملاءمة</div>
+            <div class="mockup-overlay" id="mockupOverlay" hidden>
+              <div class="mockup-overlay-head">
+                <strong id="mockupOverlayTitle">معاينة Mockup فوتوغرافي</strong>
+                <button class="tool-btn" id="mockupOverlayDownload">تحميل PNG</button>
+                <button class="tool-btn" id="mockupOverlayClose">✕</button>
+              </div>
+              <img id="mockupOverlayImg" alt="معاينة Mockup" />
+            </div>
+            <div class="variants-strip" id="aiVariantsStrip" hidden aria-label="تنويعات التصميم المولّدة"></div>
+<div class="action-bar">
+              <button class="btn btn-primary" id="downloadPngBtn">⬇️ تحميل PNG</button>
+              <button class="btn btn-blue" id="downloadPdfBtn">📄 حفظ PDF</button>
+              <button class="btn btn-yellow" id="downloadSvgBtn">📐 SVG (1:1)</button>
+              <button class="btn" id="downloadEpsBtn">🗂️ EPS</button>
+              <button class="btn" id="addToGangBtn">➕ أضف للرول</button>
+              <button class="btn" id="saveHistoryBtn">💾 حفظ</button>
+            </div>
+            <div class="control-group" style="margin-top:10px;">
+              <label>تصدير مخصّص لبرامج التصميم والقص وRIP</label>
+              <div style="display:flex;gap:8px;">
+                <select id="exportTargetApp" style="flex:1;">
+                  <option value="photoshop">Adobe Photoshop (PNG 300–600 DPI RGBA)</option>
+                  <option value="illustrator">Adobe Illustrator (SVG بمقاس mm حقيقي)</option>
+                  <option value="coreldraw">CorelDRAW (EPS + SVG 1:1)</option>
+                  <option value="signmaster">SignMaster (SVG مع مسار CutContour أحمر)</option>
+                  <option value="scal">Sure Cuts A Lot — SCAL (SVG جاهز للقص)</option>
+                  <option value="rip-dtf">برنامج RIP ماكينات DTF (PNG شفاف + مرآة + بيانات Spot White)</option>
+                  <option value="rip-uv">برنامج RIP ماكينات UV DTF (PDF + PNG ورنيش وأبيض)</option>
+                </select>
+                <button class="btn btn-primary" id="exportForAppBtn">🚀 تصدير</button>
+              </div>
+            </div>
+            <div class="prompt-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong style="font-size:12.5px;">برومبت AI جاهز (Flux / Midjourney / Ideogram)</strong>
+                <button class="btn btn-sm" id="copyPromptBtn">📋 نسخ</button>
+              </div>
+              <pre id="aiPromptOutput"></pre>
+            </div>
+          </div>
+          </section>
+
+          <aside class="ws-inspector" id="layersPanel" aria-label="محرر الطبقات" hidden>
+            <div class="inspector-header">
+              <strong>🧩 محرر الطبقات</strong>
+              <button class="tool-btn" id="closeLayersBtn" aria-label="إغلاق">✕</button>
+            </div>
+            <div class="layer-create-row">
+              <button class="tool-btn" id="addTextLayerBtn">+ نص</button>
+              <button class="tool-btn" id="addRectLayerBtn">+ مستطيل</button>
+              <button class="tool-btn" id="addCircleLayerBtn">+ دائرة</button>
+              <button class="tool-btn" id="addStarLayerBtn">+ زخرف</button>
+              <button class="tool-btn" id="addImageLayerBtn">+ صورة</button>
+              <input type="file" id="layerImageInput" accept="image/*" hidden />
+            </div>
+            <div class="layer-canvas-wrap">
+              <canvas id="layerCanvas" width="640" height="440"></canvas>
+            </div>
+            <div class="layer-opacity-row">
+              <label for="layerOpacity">الشفافية <span id="layerOpacityVal">100%</span></label>
+              <input type="range" id="layerOpacity" min="0" max="100" value="100" />
+            </div>
+            <div class="layer-controls-row">
+              <button class="tool-btn" id="layerUpBtn">↑ أمام</button>
+              <button class="tool-btn" id="layerDownBtn">↓ خلف</button>
+              <button class="tool-btn" id="layerDeleteBtn">🗑 حذف</button>
+              <button class="tool-btn" id="layerUndoBtn">↶ تراجع</button>
+              <button class="tool-btn" id="layerRedoBtn">↷ إعادة</button>
+            </div>
+            <ul class="layer-list" id="layerList"></ul>
+            <div class="layer-export-row">
+              <button class="btn btn-sm btn-primary" id="applyLayersBtn">تطبيق على التصميم</button>
+              <button class="btn btn-sm btn-blue" id="exportLayersPngBtn">PNG</button>
+              <button class="btn btn-sm" id="exportLayersSvgBtn">SVG</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>إعدادات moinfo</h2>
+        <button class="btn btn-sm" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="control-group">
+          <label>مزود الذكاء الاصطناعي</label>
+          <select id="setProvider">
+            <option value="online-free">الوضع العادي — إنترنت فقط (مجاني بدون مفتاح API)</option>
+            <option value="openai">الوضع المتقدم — OpenAI Images API</option>
+            <option value="huggingface">الوضع المتقدم — Hugging Face / Flux API</option>
+            <option value="stability">الوضع المتقدم — Stability AI API</option>
+          </select>
+        </div>
+        <div style="background:var(--bg-main);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;font-size:12px;line-height:1.6;">
+          <div style="color:var(--yellow);font-weight:800;margin-bottom:6px;">ℹ️ ما الفرق بين الوضعين وأيهما أنسب لك؟</div>
+          <p style="margin-bottom:6px;"><strong>• الوضع العادي (إنترنت فقط):</strong> مجاني بالكامل بدون تسجيل أو إدخال مفتاح API، مناسب للتوليد السريع والتجربة اليومية وتصاميم الأفكار.</p>
+          <p><strong>• الوضع المتقدم (API خاص):</strong> يمنحك سرعة أعلى، ثبات جودة ووضوح فائق، دقة أفضل للنصوص والشعارات، خصوصية كاملة لمشاريعك، وعدم التقيد بحدود الانتظار للمنصات المجانية.</p>
+        </div>
+        <input type="hidden" id="setApiKey" value="" />
+        <div class="info-card server-keys-note">
+          <strong>🔐 مفاتيح API على الخادم فقط</strong>
+          <p>لم تعد المفاتيح تُحفظ في المتصفح. تُدار عبر متغيرات البيئة في الخادم (<code>OPENAI_API_KEY</code> / <code>HUGGINGFACE_API_KEY</code> / <code>STABILITY_API_KEY</code>) ويتم التوليد عبر نقطة <code>/api/generate-ai</code> مع تحديد معدّل الطلبات.</p>
+          <div id="accountStatus" class="account-status"></div>
+        </div>
+        <div class="control-group">
+          <label>الدقة الافتراضية</label>
+          <select id="setDefaultDpi">
+            <option value="150">150 DPI</option>
+            <option value="300" selected>300 DPI</option>
+            <option value="600">600 DPI</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="saveSettingsBtn" style="width:100%;">حفظ الإعدادات</button>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);text-align:center;">
+          © 2026 محمد عيد الحميد حسن · <a href="mailto:moinfo444@gmail.com" style="color:var(--yellow);text-decoration:none;">moinfo444@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>حساب moinfo السحابي</h2>
+        <button class="btn btn-sm" id="closeAuthBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button class="btn btn-sm btn-primary" id="loginTabBtn">تسجيل الدخول</button>
+          <button class="btn btn-sm" id="registerTabBtn">إنشاء حساب</button>
+        </div>
+        <form id="authForm" class="auth-form">
+          <div class="control-group" id="authNameGroup" hidden>
+            <label>الاسم</label>
+            <input type="text" id="authName" autocomplete="name" />
+          </div>
+          <div class="control-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="authEmail" required autocomplete="email" />
+          </div>
+          <div class="control-group">
+            <label>كلمة المرور</label>
+            <input type="password" id="authPassword" required minlength="6" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width:100%;">دخول</button>
+        </form>
+        <div id="authStatus" class="auth-status"></div>
+        <button class="btn btn-sm" id="logoutBtn" hidden style="width:100%;margin-top:8px;">تسجيل الخروج</button>
+        <p class="auth-footnote">تُحفظ تصاميمك ومفضلتك ومكتبة مهاراتك في قاعدة البيانات السحابية مع رصيد توليد محدد لكل باقة.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Fixed Bottom Navigation -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل السريع">
+    <button class="mnav-item" data-mnav="templates"><span>▦</span><small>القوالب</small></button>
+    <button class="mnav-item" data-mnav="upload"><span>⬆</span><small>رفع</small></button>
+    <button class="mnav-item mnav-primary" data-mnav="studio"><span>✦</span><small>الاستوديو</small></button>
+    <button class="mnav-item" data-mnav="gang"><span>▤</span><small>الرول</small></button>
+    <button class="mnav-item" data-mnav="history"><span>◷</span><small>السجل</small></button>
+    <input type="file" id="mobileUploadInput" accept="image/*" hidden />
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/adaptive.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/legacy-app.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/layers.js" defer></script>
+  <script src="js/workspace.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

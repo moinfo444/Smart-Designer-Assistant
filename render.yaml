@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: moinfo-ai-studio
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: moinfo-db
+          property: connectionString
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: HUGGINGFACE_API_KEY
+        sync: false
+      - key: STABILITY_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://studio.yourdomain.com
+      - key: MOINFO_DATA_DIR
+        value: /app/data
+      - key: AI_RATE_LIMIT_PER_MINUTE
+        value: "6"
+      - key: FREE_CREDITS
+        value: "30"
+
+databases:
+  - name: moinfo-db
+    plan: starter
+    databaseName: moinfo
+    user: moinfo
