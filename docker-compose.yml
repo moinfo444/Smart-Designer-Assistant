@@ -1,0 +1,44 @@
+services:
+  moinfo-studio:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-strong-48-char-secret}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/moinfo.db}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      HUGGINGFACE_API_KEY: ${HUGGINGFACE_API_KEY:-}
+      STABILITY_API_KEY: ${STABILITY_API_KEY:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8000,https://studio.yourdomain.com}
+      MOINFO_DATA_DIR: /app/data
+    volumes:
+      - moinfo_data:/app/data
+      - ./backups:/app/backups
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backup:
+    image: alpine:3.20
+    depends_on:
+      moinfo-studio:
+        condition: service_healthy
+    volumes:
+      - moinfo_data:/app/data:ro
+      - ./backups:/app/backups
+      - ./scripts/backup.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        apk add --no-cache sqlite3 >/dev/null 2>&1 || true
+        while true; do
+          /bin/sh /backup.sh
+          sleep 86400
+        done
+    restart: unless-stopped
+
+volumes:
+  moinfo_data:

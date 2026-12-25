@@ -1,0 +1,61 @@
+/* Cairo Variable (WOFF2, Arabic + Latin subsets) — self-hosted, ~65 KB total */
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("../assets/fonts/cairo-arabic-variable.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC,
+    U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+1EE00-1EEFF;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("../assets/fonts/cairo-latin-variable.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --font-sans: "Cairo", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+  --ws-bg: #060e1a;
+  --ws-panel: #0c192b;
+  --ws-panel-2: #11233b;
+  --ws-border: rgba(56, 189, 248, 0.22);
+  --ws-text: #f8fafc;
+  --ws-muted: #93c5fd;
+  --ws-accent: #f97316;
+  --ws-accent-2: #0ea5e9;
+  --ws-warn: #facc15;
+  --ws-danger: #ef4444;
+  --ws-ok: #22c55e;
+  --ws-radius: 14px;
+  --ws-shadow: 0 22px 60px rgba(2, 8, 23, 0.65);
+  --ws-header-h: 60px;
+  --ws-sidebar-w: 320px;
+  --ws-inspector-w: 290px;
+}
+
+html[data-theme="light"] {
+  --ws-bg: #eef5ff;
+  --ws-panel: #ffffff;
+  --ws-panel-2: #f8fbff;
+  --ws-border: rgba(37, 99, 235, 0.18);
+  --ws-text: #0b1f3a;
+  --ws-muted: #1e40af;
+  --ws-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-variation-settings: "wght" 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+button, input, select, textarea { font-family: inherit; }
