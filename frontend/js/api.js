@@ -360,15 +360,20 @@
     },
 
     async mockup(formData) {
+      const host = window.location.hostname || '';
+      const isStaticHost = host.endsWith('github.io') || window.location.protocol === 'file:' || !host;
+      if (isStaticHost && !(window.MOINFO_API_BASE && window.MOINFO_API_BASE.trim())) {
+        throw new Error('STATIC_HOST');
+      }
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open('POST', '/api/production/mockup', true);
+        xhr.open('POST', apiUrl('/api/production/mockup'), true);
         xhr.responseType = 'blob';
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) resolve(URL.createObjectURL(xhr.response));
-          else reject(new Error('تعذّر توليد معاينة Mockup'));
+          else reject(new Error('BACKEND_MOCKUP_UNAVAILABLE'));
         };
-        xhr.onerror = () => reject(new Error('تعذّر الاتصال بالخادم'));
+        xhr.onerror = () => reject(new Error('BACKEND_MOCKUP_UNAVAILABLE'));
         xhr.send(formData);
       });
     }

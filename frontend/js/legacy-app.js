@@ -15,6 +15,7 @@
       })),
       currentTemplate: null,
       uploadedImg: null,
+      hasUserUpload: false,
       demoMode: 'logo'
     };
 
@@ -191,6 +192,7 @@
       if (!tpl) return;
       state.currentTemplate = tpl;
       state.uploadedImg = null;
+      state.hasUserUpload = false;
       state.demoMode = tpl.effect.includes('car') ? 'car' : 'logo';
       $('#studioTitle').textContent = tpl.title;
       $('#studioSubtitle').textContent = `${tpl.method} · ${tpl.typeLabel} · ${tpl.tag}`;
@@ -1069,16 +1071,21 @@
       const cw = canvas.width, ch = canvas.height;
       const m = getBoxMetrics();
       const bg = $('#boxBgColor').value;
-      const mode = $('#boxImgMode').value;
+      const mode = $('#boxImgMode')?.value || 'panels-contain';
+      const userRot = Number($('#boxImgRotate')?.value || 0);
+      const autoOrient = $('#boxAutoOrient') ? $('#boxAutoOrient').checked : true;
       const showCut = $('#boxShowCut').checked;
       const showFold = $('#boxShowFold').checked;
       const showBleed = $('#boxShowBleed').checked;
       const showDims = $('#boxShowDims').checked;
 
       ctx.clearRect(0, 0, cw, ch);
-      const sc = Math.min((cw - 80) / m.totalW, (ch - 80) / m.totalH);
+      const bottomReserve = showDims ? 46 : 18;
+      const topPad = 24;
+      const sidePad = 40;
+      const sc = Math.min((cw - sidePad * 2) / m.totalW, (ch - topPad - bottomReserve) / m.totalH);
       const ox = (cw - m.totalW * sc) / 2;
-      const oy = (ch - m.totalH * sc) / 2;
+      const oy = topPad + (ch - topPad - bottomReserve - m.totalH * sc) / 2;
       const px = (mm) => mm * sc;
 
       // Bleed outline
@@ -1092,52 +1099,74 @@
         ctx.restore();
       }
 
-      const drawPanelImg = (x, y, pw, ph, label) => {
+      const drawPanelImg = (x, y, pw, ph, label, extraRotDeg = 0) => {
         ctx.save();
         ctx.beginPath(); ctx.rect(x, y, pw, ph); ctx.clip();
         ctx.fillStyle = bg; ctx.fillRect(x, y, pw, ph);
-        if (boxUploadedImg && mode === 'panels') {
-          const s = Math.max(pw / boxUploadedImg.width, ph / boxUploadedImg.height);
-          const iw = boxUploadedImg.width * s, ih = boxUploadedImg.height * s;
-          ctx.drawImage(boxUploadedImg, x + (pw - iw) / 2, y + (ph - ih) / 2, iw, ih);
+        const totalDeg = ((userRot + (autoOrient ? extraRotDeg : 0)) % 360 + 360) % 360;
+        const rad = (totalDeg * Math.PI) / 180;
+        const swapped = (totalDeg === 90 || totalDeg === 270);
+        const tw = swapped ? ph : pw;
+        const th = swapped ? pw : ph;
+
+        if (boxUploadedImg && mode !== 'cover') {
+          const fit = mode === 'panels-cover'
+            ? Math.max(tw / boxUploadedImg.width, th / boxUploadedImg.height)
+            : Math.min(tw / boxUploadedImg.width, th / boxUploadedImg.height);
+          const iw = boxUploadedImg.width * fit;
+          const ih = boxUploadedImg.height * fit;
+          ctx.translate(x + pw / 2, y + ph / 2);
+          ctx.rotate(rad);
+          ctx.drawImage(boxUploadedImg, -iw / 2, -ih / 2, iw, ih);
         } else if (!boxUploadedImg) {
-          ctx.fillStyle = 'rgba(7,17,31,0.12)';
+          ctx.translate(x + pw / 2, y + ph / 2);
+          ctx.rotate(rad);
+          ctx.fillStyle = 'rgba(7,17,31,0.22)';
           ctx.font = '700 12px Cairo, sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(label, x + pw / 2, y + ph / 2);
+          ctx.fillText(label, 0, 0);
         }
         ctx.restore();
       };
 
       if (m.type === 'tuck' || m.type === 'handle') {
+        const flapH = m.W * 0.85;
         const x0 = ox + px(m.glue);
-        const y0 = oy + px(m.W + (m.type === 'handle' ? 22 : 12));
+        const y0 = oy + px(flapH + (m.type === 'handle' ? 14 : 6));
         const panels = [
-          [x0, y0, px(m.L), px(m.H), 'أمام'],
-          [x0 + px(m.L), y0, px(m.W), px(m.H), 'يمين'],
-          [x0 + px(m.L + m.W), y0, px(m.L), px(m.H), 'خلف'],
-          [x0 + px(2 * m.L + m.W), y0, px(m.W), px(m.H), 'يسار'],
+          [x0, y0, px(m.L), px(m.H), 'أمام', 0],
+          [x0 + px(m.L), y0, px(m.W), px(m.H), 'يمين', 0],
+          [x0 + px(m.L + m.W), y0, px(m.L), px(m.H), 'خلف', 0],
+          [x0 + px(2 * m.L + m.W), y0, px(m.W), px(m.H), 'يسار', 0],
         ];
         // Glue flap
         ctx.fillStyle = 'rgba(14,165,233,0.18)';
         ctx.fillRect(ox, y0 + 6, px(m.glue), px(m.H) - 12);
         // Body panels
-        panels.forEach(([x, y, pw, ph, lbl]) => drawPanelImg(x, y, pw, ph, lbl));
-        // Top & bottom flaps
-        drawPanelImg(x0, y0 - px(m.W * 0.85), px(m.L), px(m.W * 0.85), m.type === 'handle' ? 'يد حمل' : 'غطاء علوي');
-        drawPanelImg(x0, y0 + px(m.H), px(m.L), px(m.W * 0.85), 'قاع سفلي');
+        panels.forEach(([x, y, pw, ph, lbl, rot]) => drawPanelImg(x, y, pw, ph, lbl, rot));
+        // Top & bottom flaps rotated 180 deg when auto-orient is enabled for correct folding
+        drawPanelImg(x0, y0 - px(flapH), px(m.L), px(flapH), m.type === 'handle' ? 'يد حمل' : 'غطاء علوي', 180);
+        drawPanelImg(x0, y0 + px(m.H), px(m.L), px(flapH), 'قاع سفلي', 180);
         if (boxUploadedImg && mode === 'cover') {
+          const bw = px(2 * (m.L + m.W)), bh = px(m.H);
+          const rad = ((userRot % 360) + 360) % 360 * Math.PI / 180;
+          const swapped = (userRot === 90 || userRot === 270);
+          const tw = swapped ? bh : bw, th = swapped ? bw : bh;
+          const s = Math.min(tw / boxUploadedImg.width, th / boxUploadedImg.height);
+          const iw = boxUploadedImg.width * s, ih = boxUploadedImg.height * s;
           ctx.save();
-          ctx.globalAlpha = 0.92;
-          ctx.drawImage(boxUploadedImg, x0, y0, px(2 * (m.L + m.W)), px(m.H));
+          ctx.beginPath(); ctx.rect(x0, y0, bw, bh); ctx.clip();
+          ctx.fillStyle = bg; ctx.fillRect(x0, y0, bw, bh);
+          ctx.translate(x0 + bw / 2, y0 + bh / 2); ctx.rotate(rad);
+          ctx.drawImage(boxUploadedImg, -iw / 2, -ih / 2, iw, ih);
           ctx.restore();
         }
         // Cut line
         if (showCut) {
           ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
           ctx.strokeRect(ox, y0, px(m.glue + 2 * (m.L + m.W)), px(m.H));
-          ctx.strokeRect(x0, y0 - px(m.W * 0.85), px(m.L), px(m.W * 0.85));
-          ctx.strokeRect(x0, y0 + px(m.H), px(m.L), px(m.W * 0.85));
+          ctx.strokeRect(x0, y0 - px(flapH), px(m.L), px(flapH));
+          ctx.strokeRect(x0, y0 + px(m.H), px(m.L), px(flapH));
           ctx.restore();
         }
         // Fold lines
@@ -1151,13 +1180,24 @@
           ctx.restore();
         }
       } else if (m.type === 'pillow') {
-        const cx = cw / 2, cy = ch / 2, pw = px(m.L * 1.85), ph = px(m.H * 0.95);
+        const cx = cw / 2, cy = topPad + (ch - topPad - bottomReserve) / 2;
+        const pw = px(m.L * 1.85), ph = px(m.H * 0.95);
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(cx, cy, pw / 2, ph / 2, 0, 0, Math.PI * 2);
         ctx.clip();
         ctx.fillStyle = bg; ctx.fillRect(cx - pw/2, cy - ph/2, pw, ph);
-        if (boxUploadedImg) ctx.drawImage(boxUploadedImg, cx - pw/2, cy - ph/2, pw, ph);
+        if (boxUploadedImg) {
+          const rad = ((userRot % 360) + 360) % 360 * Math.PI / 180;
+          const swapped = (userRot === 90 || userRot === 270);
+          const tw = swapped ? ph : pw, th = swapped ? pw : ph;
+          const s = mode === 'panels-cover'
+            ? Math.max(tw / boxUploadedImg.width, th / boxUploadedImg.height)
+            : Math.min(tw / boxUploadedImg.width, th / boxUploadedImg.height);
+          const iw = boxUploadedImg.width * s, ih = boxUploadedImg.height * s;
+          ctx.translate(cx, cy); ctx.rotate(rad);
+          ctx.drawImage(boxUploadedImg, -iw / 2, -ih / 2, iw, ih);
+        }
         ctx.restore();
         if (showCut) {
           ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
@@ -1168,13 +1208,23 @@
           ctx.beginPath(); ctx.moveTo(cx, cy - ph/2); ctx.lineTo(cx, cy + ph/2); ctx.stroke(); ctx.restore();
         }
       } else if (m.type === 'pyramid') {
-        const cx = cw / 2, cy = ch / 2, bw = px(m.L), bh = px(m.H);
-        const pts = [[cx, cy - bh * 0.55], [cx + bw * 0.95, cy + bh * 0.35], [cx - bw * 0.95, cy + bh * 0.35]];
+        const cx = cw / 2, cy = topPad + (ch - topPad - bottomReserve) / 2;
+        const bw = px(m.L), bh = px(m.H);
+        const pts = [[cx, cy - bh * 0.5], [cx + bw * 0.95, cy + bh * 0.4], [cx - bw * 0.95, cy + bh * 0.4]];
         ctx.save();
         ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]); ctx.lineTo(pts[2][0], pts[2][1]); ctx.closePath();
         ctx.clip();
         ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
-        if (boxUploadedImg) ctx.drawImage(boxUploadedImg, cx - bw, cy - bh * 0.55, bw * 2, bh * 0.95);
+        if (boxUploadedImg) {
+          const rad = ((userRot % 360) + 360) % 360 * Math.PI / 180;
+          const tw = bw * 1.9, th = bh * 0.9;
+          const s = mode === 'panels-cover'
+            ? Math.max(tw / boxUploadedImg.width, th / boxUploadedImg.height)
+            : Math.min(tw / boxUploadedImg.width, th / boxUploadedImg.height);
+          const iw = boxUploadedImg.width * s, ih = boxUploadedImg.height * s;
+          ctx.translate(cx, cy); ctx.rotate(rad);
+          ctx.drawImage(boxUploadedImg, -iw / 2, -ih / 2, iw, ih);
+        }
         ctx.restore();
         if (showCut) {
           ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.2;
@@ -1182,17 +1232,18 @@
         }
         if (showFold) {
           ctx.save(); ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
-          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(cx, cy + bh * 0.35); ctx.stroke(); ctx.restore();
+          ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(cx, cy + bh * 0.4); ctx.stroke(); ctx.restore();
         }
       } else {
-        // Mailer / Gift Lid Box cross layout
-        const cx = cw / 2, cy = ch / 2, lw = px(m.L), ww = px(m.W), hh = px(m.H * 0.45);
-        drawPanelImg(cx - lw/2, cy - ww/2, lw, ww, 'القاعدة');
-        drawPanelImg(cx - lw/2, cy - ww/2 - hh, lw, hh, 'جدار علوي');
-        drawPanelImg(cx - lw/2, cy + ww/2, lw, hh, 'جدار سفلي');
-        drawPanelImg(cx - lw/2 - hh, cy - ww/2, hh, ww, 'يسار');
-        drawPanelImg(cx + lw/2, cy - ww/2, hh, ww, 'يمين');
-        drawPanelImg(cx - lw/2, cy - ww/2 - hh - ww, lw, ww, 'الغطاء');
+        // Mailer / Gift Lid Box cross layout with proper fold orientation
+        const cx = cw / 2, cy = topPad + (ch - topPad - bottomReserve) / 2 + px(m.W * 0.25);
+        const lw = px(m.L), ww = px(m.W), hh = px(m.H * 0.45);
+        drawPanelImg(cx - lw/2, cy - ww/2, lw, ww, 'القاعدة', 0);
+        drawPanelImg(cx - lw/2, cy - ww/2 - hh, lw, hh, 'جدار علوي', 180);
+        drawPanelImg(cx - lw/2, cy + ww/2, lw, hh, 'جدار سفلي', 0);
+        drawPanelImg(cx - lw/2 - hh, cy - ww/2, hh, ww, 'يسار', 90);
+        drawPanelImg(cx + lw/2, cy - ww/2, hh, ww, 'يمين', -90);
+        drawPanelImg(cx - lw/2, cy - ww/2 - hh - ww, lw, ww, 'الغطاء', 180);
         if (showCut) {
           ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
           ctx.strokeRect(cx - lw/2 - hh, cy - ww/2, lw + 2*hh, ww);
@@ -1206,30 +1257,56 @@
       }
 
       if (showDims) {
-        ctx.fillStyle = '#facc15';
+        const label = `L:${m.L}مم × W:${m.W}مم × H:${m.H}مم  |  سمك:${m.t}مم  |  لسان لصق:${m.glue}مم  |  تدوير:${userRot}°`;
+        ctx.save();
         ctx.font = '800 13px Cairo, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`L:${m.L}مم × W:${m.W}مم × H:${m.H}مم | سمك:${m.t}مم | لسان لصق:${m.glue}مم`, cw / 2, ch - 16);
+        ctx.textBaseline = 'middle';
+        const tw = Math.min(cw - 24, ctx.measureText(label).width + 32);
+        const by = ch - 34;
+        ctx.fillStyle = 'rgba(7, 17, 31, 0.88)';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(cw / 2 - tw / 2, by, tw, 28, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.fillText(label, cw / 2, by + 14);
+        ctx.restore();
+      }
+
+      if ($('#boxClearImgBtn')) {
+        $('#boxClearImgBtn').style.display = boxUploadedImg ? 'block' : 'none';
       }
 
       $('#boxMeta').innerHTML = `
         <span>مقاس البوكس: <strong>${m.L}×${m.W}×${m.H} مم</strong></span>
         <span>مساحة الفرد التقريبية: <strong>${m.totalW.toFixed(1)}×${m.totalH.toFixed(1)} مم</strong></span>
         <span>سماكة الورق: ${m.t} مم</span>
+        <span>تدوير: <strong>${userRot}°</strong>${autoOrient ? ' · توجيه تلقائي للأغطية' : ''}</span>
       `;
     }
 
-    ['boxType','boxL','boxW','boxH','boxThick','boxBgColor','boxImgMode','boxShowCut','boxShowFold','boxShowBleed','boxShowDims'].forEach((id) => {
+    ['boxType','boxL','boxW','boxH','boxThick','boxBgColor','boxImgMode','boxImgRotate','boxAutoOrient','boxShowCut','boxShowFold','boxShowBleed','boxShowDims'].forEach((id) => {
       const el = $(`#${id}`);
       if (el) { el.addEventListener('input', drawBoxCanvas); el.addEventListener('change', drawBoxCanvas); }
     });
+    if ($('#boxClearImgBtn')) {
+      $('#boxClearImgBtn').onclick = () => {
+        boxUploadedImg = null;
+        if ($('#boxImageUpload')) $('#boxImageUpload').value = '';
+        drawBoxCanvas();
+        showToast('تمت إزالة الصورة المرفوعة');
+      };
+    }
     if ($('#boxImageUpload')) {
       $('#boxImageUpload').onchange = (e) => {
         const f = e.target.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = (ev) => {
           const im = new Image();
-          im.onload = () => { boxUploadedImg = im; drawBoxCanvas(); showToast('تم توزيع الصورة على البوكس ✓'); };
+          im.onload = () => { boxUploadedImg = im; drawBoxCanvas(); showToast('تم توزيع الصورة على البوكس بالاتجاه الصحيح ✓'); };
           im.src = ev.target.result;
         };
         r.readAsDataURL(f);
@@ -1634,11 +1711,29 @@ Quality Rules: sharp focus, cohesive composition, clean safe margins, no waterma
       return c.toDataURL('image/png');
     }
 
-    async function generateWithAIOnline() {
+    async function generateWithAIOnline(forceNew = false) {
       if (!state.currentTemplate) return;
       const btn = $('#aiGenerateOnlineBtn');
       const oldText = btn.textContent;
       btn.disabled = true;
+
+      // IMPORTANT: Preserve user's uploaded photo instead of overwriting it with an unrelated AI image!
+      if (state.hasUserUpload && state.uploadedImg && !forceNew) {
+        btn.textContent = '⏳ جاري تطبيق القالب على صورتك...';
+        try {
+          if ($('#effectIntensity')) $('#effectIntensity').value = Math.max(Number($('#effectIntensity').value || 65), 75);
+          if ($('#effectContrast')) $('#effectContrast').value = Math.max(Number($('#effectContrast').value || 100), 108);
+          renderCanvas();
+          if (typeof fireConfetti === 'function') fireConfetti();
+          showToast('تم تطبيق تأثير القالب مباشرة على صورتك المرفوعة مع الحفاظ عليها ✓');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldText;
+          if (typeof updateModeHint === 'function') updateModeHint();
+        }
+        return;
+      }
+
       btn.textContent = '⏳ جاري التوليد...';
       const prompt = $('#aiPromptOutput').textContent || state.currentTemplate.promptEn;
       const text = $('#inputText')?.value || 'moinfo';
@@ -1698,6 +1793,7 @@ Quality Rules: sharp focus, cohesive composition, clean safe margins, no waterma
         }
 
         state.uploadedImg = im;
+        state.hasUserUpload = false;
         renderCanvas();
         if (typeof fireConfetti === 'function') fireConfetti();
         if (modeUsed === 'server') {
@@ -1716,7 +1812,19 @@ Quality Rules: sharp focus, cohesive composition, clean safe margins, no waterma
       }
     }
 
-    if ($('#aiGenerateOnlineBtn')) $('#aiGenerateOnlineBtn').onclick = generateWithAIOnline;
+    if ($('#aiGenerateOnlineBtn')) $('#aiGenerateOnlineBtn').onclick = () => generateWithAIOnline(false);
+    if ($('#aiGenerateFreshBtn')) $('#aiGenerateFreshBtn').onclick = () => generateWithAIOnline(true);
+    window.moinfoUpdateModeHint = () => {
+      if (typeof updateModeHint === 'function') updateModeHint();
+      const freshBtn = $('#aiGenerateFreshBtn');
+      const mainBtn = $('#aiGenerateOnlineBtn');
+      if (freshBtn) freshBtn.style.display = (state.hasUserUpload && state.uploadedImg) ? 'block' : 'none';
+      if (mainBtn) {
+        mainBtn.textContent = (state.hasUserUpload && state.uploadedImg)
+          ? '✨ تطبيق القالب على صورتك المرفوعة'
+          : '🌐 توليد بالذكاء الاصطناعي (يتطلب إنترنت فقط)';
+      }
+    };
     window.addEventListener('online', updateModeHint);
     window.addEventListener('offline', updateModeHint);
 
@@ -1762,13 +1870,13 @@ Quality Rules: sharp focus, cohesive composition, clean safe margins, no waterma
       const r = new FileReader();
       r.onload = (ev) => {
         const img = new Image();
-        img.onload = () => { state.uploadedImg = img; renderCanvas(); showToast('تم رفع الصورة'); };
+        img.onload = () => { state.uploadedImg = img; state.hasUserUpload = true; renderCanvas(); window.moinfoUpdateModeHint?.(); showToast('تم رفع الصورة — سيتم الحفاظ عليها عند تطبيق القالب ✓'); };
         img.src = ev.target.result;
       };
       r.readAsDataURL(file);
     };
-    $('#useDemoLogoBtn').onclick = () => { state.uploadedImg = null; state.demoMode = 'logo'; renderCanvas(); };
-    $('#useDemoCarBtn').onclick = () => { state.uploadedImg = null; state.demoMode = 'car'; renderCanvas(); };
+    $('#useDemoLogoBtn').onclick = () => { state.uploadedImg = null; state.hasUserUpload = false; state.demoMode = 'logo'; renderCanvas(); window.moinfoUpdateModeHint?.(); };
+    $('#useDemoCarBtn').onclick = () => { state.uploadedImg = null; state.hasUserUpload = false; state.demoMode = 'car'; renderCanvas(); window.moinfoUpdateModeHint?.(); };
 
     $('#downloadPngBtn').onclick = () => {
       const a = document.createElement('a');

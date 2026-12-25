@@ -290,10 +290,123 @@
             overlayImg.src = lastUrl;
             $('#mockupOverlayTitle').textContent = 'معاينة Mockup فوتوغرافي — ' + mockupSelect.selectedOptions[0].textContent;
             overlay.hidden = false;
-          } catch (err) { toast(err.message || 'تعذّر توليد المعاينة'); }
+          } catch (_err) {
+            try {
+              const localUrl = renderLocalMockup($('#studioCanvas'), kind);
+              if (lastUrl) URL.revokeObjectURL(lastUrl);
+              lastUrl = localUrl;
+              overlayImg.src = localUrl;
+              $('#mockupOverlayTitle').textContent = 'معاينة Mockup فورية — ' + mockupSelect.selectedOptions[0].textContent;
+              overlay.hidden = false;
+            } catch (_localErr) {
+              toast('تم عرض المعاينة داخل الاستوديو مباشرة');
+            }
+          }
         }, 'image/png');
       }, 250);
     });
+
+  function renderLocalMockup(sourceCanvas, kind) {
+    const mc = document.createElement('canvas');
+    mc.width = 760;
+    mc.height = 560;
+    const ctx = mc.getContext('2d');
+    const bg = ctx.createRadialGradient(380, 260, 60, 380, 280, 440);
+    bg.addColorStop(0, '#17253d');
+    bg.addColorStop(1, '#07111f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, mc.width, mc.height);
+
+    // Subtle studio floor shadow
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
+    ctx.beginPath();
+    ctx.ellipse(380, 492, 185, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const drawArtFit = (x, y, w, h, alpha = 0.96) => {
+      if (!sourceCanvas) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const s = Math.min(w / sourceCanvas.width, h / sourceCanvas.height);
+      const dw = sourceCanvas.width * s;
+      const dh = sourceCanvas.height * s;
+      ctx.drawImage(sourceCanvas, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      ctx.restore();
+    };
+
+    if (kind === 'hoodie') {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(270, 95); ctx.lineTo(155, 165); ctx.lineTo(118, 350); ctx.lineTo(185, 365);
+      ctx.lineTo(222, 235); ctx.lineTo(222, 470); ctx.lineTo(538, 470); ctx.lineTo(538, 235);
+      ctx.lineTo(575, 365); ctx.lineTo(642, 350); ctx.lineTo(605, 165); ctx.lineTo(490, 95);
+      ctx.quadraticCurveTo(380, 145, 270, 95); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(15,23,42,0.16)'; ctx.lineWidth = 3; ctx.stroke();
+      // Hood neckline
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.arc(380, 102, 74, Math.PI, 0, false); ctx.closePath(); ctx.fill();
+      drawArtFit(275, 195, 210, 200, 0.96);
+    } else if (kind === 'tumbler') {
+      const grad = ctx.createLinearGradient(285, 0, 475, 0);
+      grad.addColorStop(0, '#cbd5e1'); grad.addColorStop(0.28, '#ffffff');
+      grad.addColorStop(0.72, '#f1f5f9'); grad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(285, 118, 190, 355, 22);
+      ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.roundRect(298, 90, 164, 34, 12); ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(292, 162, 176, 260, 12); ctx.clip();
+      drawArtFit(292, 162, 176, 260, 0.95);
+      ctx.restore();
+      const gloss = ctx.createLinearGradient(285, 0, 475, 0);
+      gloss.addColorStop(0, 'rgba(255,255,255,0.28)'); gloss.addColorStop(0.22, 'rgba(255,255,255,0.08)');
+      gloss.addColorStop(0.55, 'rgba(255,255,255,0)'); gloss.addColorStop(1, 'rgba(0,0,0,0.22)');
+      ctx.fillStyle = gloss; ctx.beginPath(); ctx.roundRect(285, 118, 190, 355, 22); ctx.fill();
+    } else if (kind === 'perfume') {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(342, 76, 76, 58);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(334, 134, 92, 14);
+      const glass = ctx.createLinearGradient(248, 148, 512, 468);
+      glass.addColorStop(0, 'rgba(248,250,252,0.92)'); glass.addColorStop(1, 'rgba(203,213,225,0.75)');
+      ctx.fillStyle = glass;
+      ctx.beginPath(); ctx.roundRect(248, 148, 264, 320, 26); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      ctx.beginPath(); ctx.roundRect(286, 212, 188, 192, 10); ctx.fill();
+      drawArtFit(296, 222, 168, 172, 0.98);
+    } else {
+      // giftbox / box3d isometric preview
+      const front = [[220, 200], [450, 232], [450, 458], [220, 426]];
+      const side = [[450, 232], [560, 176], [560, 398], [450, 458]];
+      const top = [[220, 200], [330, 146], [560, 176], [450, 232]];
+      const poly = (pts, fill) => {
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        pts.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+        ctx.strokeStyle = 'rgba(15,23,42,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+      };
+      poly(top, '#f8fafc');
+      poly(side, '#cbd5e1');
+      poly(front, '#ffffff');
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(220, 200); ctx.lineTo(450, 232); ctx.lineTo(450, 458); ctx.lineTo(220, 426); ctx.closePath(); ctx.clip();
+      ctx.transform(1, 0.138, 0, 1, 220, 200);
+      drawArtFit(10, 10, 210, 206, 0.98);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(250,204,21,0.92)';
+    ctx.font = '800 13px Cairo, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('moinfo Studio · معاينة Mockup فورية بدون خادم', 380, 534);
+    return mc.toDataURL('image/png');
+  }
+
     $('#mockupOverlayClose').addEventListener('click', () => { overlay.hidden = true; });
     $('#mockupOverlayDownload').addEventListener('click', () => {
       if (!lastUrl) return;
@@ -359,13 +472,16 @@
         img.onload = () => {
           if (state()?.currentTemplate) {
             state().uploadedImg = img;
+            state().hasUserUpload = true;
             window.moinfoRenderCanvas?.();
+            window.moinfoUpdateModeHint?.();
             toast('تم رفع الصورة وفتحها في الاستوديو ✓');
           } else {
             document.querySelector('[data-run]')?.click();
             setTimeout(() => {
-              if (state()) state().uploadedImg = img;
+              if (state()) { state().uploadedImg = img; state().hasUserUpload = true; }
               window.moinfoRenderCanvas?.();
+              window.moinfoUpdateModeHint?.();
             }, 150);
           }
         };
